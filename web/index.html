@@ -1,0 +1,1977 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reel Autopilot — Editorial Shorts Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --bg-elev: #111318;
+      --surface: #151820;
+      --surface-2: #1b1f29;
+      --surface-3: #222735;
+      --border: #262b38;
+      --border-strong: #343b4d;
+      --text: #f3efe6;
+      --text-soft: #c9c3b8;
+      --muted: #8c8982;
+      --gold: #d6b36a;
+      --gold-bright: #e8cc8c;
+      --gold-dim: rgba(214, 179, 106, 0.12);
+      --gold-border: rgba(214, 179, 106, 0.34);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.13);
+      --violet: #c084fc;
+      --violet-bg: rgba(192, 132, 252, 0.13);
+      --cyan: #67e8f9;
+      --cyan-bg: rgba(103, 232, 249, 0.12);
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --sidebar-w: 256px;
+      --sidebar-collapsed-w: 72px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Navigation Rail */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition: width 0.2s ease;
+      z-index: 30;
+    }
+
+    .sidebar.collapsed {
+      width: var(--sidebar-collapsed-w);
+      padding: 18px 10px;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold-dim), rgba(214, 179, 106, 0.25));
+      border: 1px solid var(--gold-border);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-badge,
+    .sidebar.collapsed .sidebar-foot-text {
+      display: none;
+    }
+
+    .collapse-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .collapse-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      opacity: 0.82;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
+    }
+
+    .nav-item.active svg { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-dot-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
+    .dot.warn { background: var(--amber); }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 30px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 19, 24, 0.72);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-title-group h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .topbar-title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    .pill.gold {
+      border-color: var(--gold-border);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .pill.ready {
+      border-color: rgba(74, 222, 128, 0.35);
+      background: var(--green-bg);
+      color: #bbf7d0;
+    }
+
+    .pill.dry {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: var(--amber-bg);
+      color: #fde68a;
+    }
+
+    .content {
+      padding: 26px 30px 72px;
+      max-width: 1360px;
+      width: 100%;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .serif-h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.5rem;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 2.35rem;
+      line-height: 1;
+      color: var(--text);
+      margin: 10px 0 6px;
+    }
+
+    .stat-value.gold { color: var(--gold-bright); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .two-col, .inspector-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; }
+      .sidebar.collapsed { width: 58px; padding: 14px 6px; }
+      .content, .topbar { padding-left: 18px; padding-right: 18px; }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: rgba(214, 179, 106, 0.22);
+      border-color: var(--gold);
+    }
+
+    .btn-approve {
+      background: var(--green-bg);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #bbf7d0;
+    }
+    .btn-approve:hover:not(:disabled) { background: rgba(74, 222, 128, 0.22); }
+
+    .btn-reject {
+      background: var(--red-bg);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .btn-reject:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); }
+
+    .btn-post {
+      background: var(--violet-bg);
+      border-color: rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
+    }
+    .btn-post:hover:not(:disabled) { background: rgba(192, 132, 252, 0.22); }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .num-input {
+      width: 96px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-pending_approval { background: var(--amber-bg); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.28); }
+    .badge-approved { background: var(--green-bg); color: #bbf7d0; border: 1px solid rgba(74, 222, 128, 0.28); }
+    .badge-posted { background: var(--violet-bg); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.28); }
+    .badge-rejected { background: var(--red-bg); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.28); }
+
+    .cat-badge {
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-border);
+    }
+
+    /* Filters & Drafts Grid */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .chip.active {
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+
+    .drafts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
+      gap: 18px;
+    }
+
+    .draft-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-stage {
+      background: #07080b;
+      border-bottom: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .video-stage video {
+      width: 100%;
+      max-width: 220px;
+      aspect-ratio: 9 / 16;
+      border-radius: 10px;
+      background: #0d1018;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .inspector-video video {
+      max-width: 290px;
+    }
+
+    .video-stage.landscape video,
+    .inspector-video.landscape video {
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    .draft-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .action-row .btn { flex: 1; min-width: 84px; }
+
+    /* List items & Tables */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      transition: width 0.25s ease;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px 7px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .toggle-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toggle-track {
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: #2f3545;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f3efe6;
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-btn.on .toggle-track { background: var(--gold); }
+    .toggle-btn.on .toggle-thumb { transform: translateX(14px); background: #0a0b0e; }
+
+    .code-box {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--gold-bright);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: var(--bg-elev);
+      font-size: 0.88rem;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .kv-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      color: var(--text);
+      margin-top: 4px;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: 440px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(248, 113, 113, 0.55); background: #261417; }
+    .toast.success { border-color: var(--gold-border); background: #1d1a13; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark">R</div>
+          <div class="brand-text">
+            <div class="brand-name">Reel Autopilot</div>
+            <div class="brand-sub">Shorts Studio</div>
+          </div>
+        </div>
+        <button class="collapse-btn" type="button" title="Toggle sidebar" onclick="toggleSidebar()">&#9776;</button>
+      </div>
+
+      <nav class="nav-list" aria-label="Studio Navigation">
+        <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button class="nav-item" data-view="library" onclick="switchView('library')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span class="nav-label">Drafts Library</span>
+          <span class="nav-badge" id="navPendingCount">0</span>
+        </button>
+        <button class="nav-item" data-view="inspector" onclick="switchView('inspector')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><polygon points="10,9 15,12 10,15" fill="currentColor" stroke="none"/></svg>
+          <span class="nav-label">Draft Inspector</span>
+        </button>
+        <button class="nav-item" data-view="trends" onclick="switchView('trends')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+          <span class="nav-label">Trends &amp; Generator</span>
+        </button>
+        <button class="nav-item" data-view="autopilot" onclick="switchView('autopilot')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span class="nav-label">Autopilot &amp; Schedule</span>
+        </button>
+        <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.31.13.65.2.99.2H21a2 2 0 1 1 0 4h-.09c-.34 0-.68.07-.99.2-.61.25-1 .85-1 1.51Z"/></svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span id="sideYtDot" class="dot"></span>
+          <span class="sidebar-foot-text" id="sideYtText">YouTube: checking...</span>
+        </div>
+        <div class="status-dot-row">
+          <span id="sideDryDot" class="dot"></span>
+          <span class="sidebar-foot-text" id="sideDryText">Mode: checking...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 id="viewHeading">Editorial Overview</h1>
+          <p id="viewSubtitle">Live queue status, Ask-First review, and YouTube Shorts delivery</p>
+        </div>
+        <div class="topbar-right">
+          <div id="headerPills" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          <select id="topbarDurationSelect" class="select" style="width:auto; min-width:155px; padding:7px 10px;" aria-label="Duration Mode" onchange="updateStudioOption({ selected_duration_mode: this.value })">
+            <option value="short">Short (9:16)</option>
+            <option value="long_5m">5-Min Video (16:9)</option>
+          </select>
+          <select id="topbarGenreSelect" class="select" style="width:auto; min-width:160px; padding:7px 10px;" aria-label="Target Genre" onchange="updateStudioOption({ selected_genre: this.value })">
+            <option value="ml_auto">Genre: ML Auto</option>
+            <option value="anime_edits">Anime Edits</option>
+            <option value="sports">Sports</option>
+            <option value="webseries">Webseries</option>
+            <option value="coding">Coding</option>
+            <option value="study">Study</option>
+            <option value="news">News</option>
+            <option value="games">Games</option>
+            <option value="videogames">Videogames</option>
+            <option value="custom_animated">Custom Animated</option>
+          </select>
+          <select id="topbarNarrationSelect" class="select" style="width:auto; min-width:165px; padding:7px 10px;" aria-label="Narration Mode" onchange="updateStudioOption({ selected_narration_mode: this.value })">
+            <option value="auto">Voice: Auto by Genre</option>
+            <option value="music_only">Music-Only Edit</option>
+            <option value="narrated">Logical Narration</option>
+          </select>
+          <button id="topbarSwitchYtBtn" class="btn" type="button" onclick="switchYouTubeAccount()">Switch YouTube Account</button>
+          <button id="globalRefreshBtn" class="btn" type="button" onclick="refreshAll(true)">Refresh</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-panel active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="eyebrow">Pending Approval</div>
+              <div class="stat-value gold" id="statPending">0</div>
+              <div class="eyebrow" style="text-transform:none; letter-spacing:0;">Awaiting Ask-First review</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Approved Queue</div>
+              <div class="stat-value" id="statApproved">0</div>
+              <div class="eyebrow" style="text-transform:none; letter-spacing:0;">Ready for next interval</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Posted Shorts</div>
+              <div class="stat-value" id="statPosted">0</div>
+              <div class="eyebrow" style="text-transform:none; letter-spacing:0;">Published to YouTube</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Autopilot Streak</div>
+              <div class="stat-value gold" id="statStreak">0/10</div>
+              <div class="eyebrow" id="statStreakNote" style="text-transform:none; letter-spacing:0;">Consecutive approvals</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif-h2">Latest Draft Spotlight</h2>
+                <button class="btn" type="button" onclick="switchView('library')">Open Library</button>
+              </div>
+              <div id="overviewSpotlight"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif-h2">Schedule &amp; Recent Drafts</h2>
+                <button class="btn btn-gold" type="button" onclick="switchView('autopilot')">Configure</button>
+              </div>
+              <div id="overviewScheduleSummary" class="kv-item" style="margin-bottom: 14px;"></div>
+              <div id="overviewRecentList" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: DRAFTS LIBRARY -->
+        <section id="view-library" class="view-panel">
+          <div class="filter-bar">
+            <div class="filter-row">
+              <div class="chip-group" id="statusFilterChips">
+                <button class="chip active" data-status="all" onclick="setStatusFilter('all')">All</button>
+                <button class="chip" data-status="pending_approval" onclick="setStatusFilter('pending_approval')">Pending Approval</button>
+                <button class="chip" data-status="approved" onclick="setStatusFilter('approved')">Approved</button>
+                <button class="chip" data-status="posted" onclick="setStatusFilter('posted')">Posted</button>
+                <button class="chip" data-status="rejected" onclick="setStatusFilter('rejected')">Rejected</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="chip-group" id="categoryFilterChips">
+                <button class="chip active" data-category="all" onclick="setCategoryFilter('all')">All Genres</button>
+                <button class="chip" data-category="anime_edits" onclick="setCategoryFilter('anime_edits')">Anime Edits</button>
+                <button class="chip" data-category="sports" onclick="setCategoryFilter('sports')">Sports</button>
+                <button class="chip" data-category="webseries" onclick="setCategoryFilter('webseries')">Webseries</button>
+                <button class="chip" data-category="coding" onclick="setCategoryFilter('coding')">Coding</button>
+                <button class="chip" data-category="study" onclick="setCategoryFilter('study')">Study</button>
+                <button class="chip" data-category="news" onclick="setCategoryFilter('news')">News</button>
+                <button class="chip" data-category="games" onclick="setCategoryFilter('games')">Games</button>
+                <button class="chip" data-category="videogames" onclick="setCategoryFilter('videogames')">Videogames</button>
+                <button class="chip" data-category="custom_animated" onclick="setCategoryFilter('custom_animated')">Custom Animated</button>
+              </div>
+            </div>
+          </div>
+          <div id="libraryGrid" class="drafts-grid"></div>
+        </section>
+
+        <!-- VIEW 3: DRAFT INSPECTOR -->
+        <section id="view-inspector" class="view-panel">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="filter-row">
+              <div>
+                <div class="eyebrow">Selected Draft</div>
+                <h2 class="serif-h2" id="inspectorHeaderTitle">Select a draft to inspect</h2>
+              </div>
+              <div style="min-width: 260px;">
+                <select id="inspectorSelect" class="select" onchange="selectInspectorDraft(this.value)"></select>
+              </div>
+            </div>
+          </div>
+          <div id="inspectorContent"></div>
+        </section>
+
+        <!-- VIEW 4: TRENDS & GENERATOR -->
+        <section id="view-trends" class="view-panel">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Autonomous 9-Genre Pipeline</div>
+                <h2 class="serif-h2">Trend Discovery &amp; Batch Generation</h2>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <select id="trendsDurationSelect" class="select" style="width:auto; min-width:160px;" aria-label="Duration Mode" onchange="updateStudioOption({ selected_duration_mode: this.value })">
+                  <option value="short">Short (9:16)</option>
+                  <option value="long_5m">5-Min Video (16:9)</option>
+                </select>
+                <select id="trendsGenreSelect" class="select" style="width:auto; min-width:170px;" aria-label="Target Genre" onchange="updateStudioOption({ selected_genre: this.value })">
+                  <option value="ml_auto">Genre: ML Auto</option>
+                  <option value="anime_edits">Anime Edits</option>
+                  <option value="sports">Sports</option>
+                  <option value="webseries">Webseries</option>
+                  <option value="coding">Coding</option>
+                  <option value="study">Study</option>
+                  <option value="news">News</option>
+                  <option value="games">Games</option>
+                  <option value="videogames">Videogames</option>
+                  <option value="custom_animated">Custom Animated</option>
+                </select>
+                <select id="trendsNarrationSelect" class="select" style="width:auto; min-width:170px;" aria-label="Narration Mode" onchange="updateStudioOption({ selected_narration_mode: this.value })">
+                  <option value="auto">Voice: Auto by Genre</option>
+                  <option value="music_only">Music-Only Edit</option>
+                  <option value="narrated">Logical Narration</option>
+                </select>
+                <button id="genBatchBtn" class="btn btn-gold" type="button" onclick="triggerGenerateBatch(1)">
+                  Generate Draft Now
+                </button>
+              </div>
+            </div>
+            <p id="replenishMetaText" class="eyebrow" style="text-transform:none; letter-spacing:0; margin:0 0 12px;">
+              Background replenisher runs every 30 minutes when queued drafts drop below 4.
+            </p>
+            <div class="eyebrow" style="margin-bottom: 6px;">Manual Skill Command</div>
+            <div class="code-box">/make-reels niche="AI tools" count=2</div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif-h2">Google Trends (IN &amp; US)</h2>
+                <span class="eyebrow" id="trendsGeneratedAt">—</span>
+              </div>
+              <div id="trendsTopicsList" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif-h2">100k+ YouTube Winners (7d)</h2>
+                <span class="eyebrow" id="outliersMedian">—</span>
+              </div>
+              <div id="outliersResultsList" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: AUTOPILOT & SCHEDULE -->
+        <section id="view-autopilot" class="view-panel">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="eyebrow">Trust Threshold</div>
+                  <h2 class="serif-h2">Autopilot Gate</h2>
+                </div>
+                <button id="autopilotToggleBtn" class="toggle-btn" type="button" onclick="toggleAutopilot()">
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                  <span id="autopilotToggleLabel">Locked</span>
+                </button>
+              </div>
+              <div class="progress-track"><div id="autopilotProgressFill" class="progress-fill" style="width: 0%"></div></div>
+              <p id="autopilotDetailText" style="margin: 8px 0 0; font-size: 0.87rem; color: var(--text-soft);"></p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="eyebrow">APScheduler IntervalTrigger</div>
+                  <h2 class="serif-h2">Equal-Interval Publishing</h2>
+                </div>
+                <span class="eyebrow" id="scheduleTotalBadge">240m</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin: 10px 0 14px;">
+                <span style="font-size:0.86rem; color:var(--text-soft);">Every</span>
+                <input id="schedHoursInput" class="num-input" type="number" min="0" max="168" step="0.5" value="4" />
+                <span style="font-size:0.86rem; color:var(--text-soft);">hours</span>
+                <input id="schedMinutesInput" class="num-input" type="number" min="0" max="59" step="1" value="0" />
+                <span style="font-size:0.86rem; color:var(--text-soft);">minutes</span>
+                <button id="saveScheduleBtn" class="btn btn-gold" type="button" onclick="saveScheduleInterval()">Save Interval</button>
+              </div>
+              <div id="scheduledJobsList" class="list-stack"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="serif-h2">Recent YouTube Publish Log</h2>
+              <span class="eyebrow" id="publishLogCount">0 entries</span>
+            </div>
+            <div id="publishLogList" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SETTINGS -->
+        <section id="view-settings" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="eyebrow">Live Backend Diagnostics</div>
+                <h2 class="serif-h2">YouTube Shorts Publisher &amp; Runtime</h2>
+              </div>
+              <button id="settingsSwitchYtBtn" class="btn btn-gold" type="button" onclick="switchYouTubeAccount()">Switch YouTube Account</button>
+            </div>
+            <p id="ytOAuthHint" style="margin:0 0 14px; font-size:0.85rem; color:var(--text-soft);"></p>
+            <div id="settingsKvGrid" class="kv-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CATEGORY_LABELS = {
+      anime_edits: "Anime Edits",
+      sports: "Sports",
+      webseries: "Webseries",
+      coding: "Coding",
+      study: "Study",
+      news: "News",
+      games: "Games",
+      videogames: "Videogames",
+      custom_animated: "Custom Animated",
+      pure_anime: "Anime Edits",
+      pure_real: "Real / Narration",
+      anime_edit: "Anime Edits",
+      anime_meme: "Anime Edits",
+      real_video: "Real / Narration",
+      animated_motion: "Custom Animated",
+      popular_clip: "Real / Narration",
+    };
+
+    const VIEW_META = {
+      overview: ["Editorial Overview", "Live queue status, Ask-First review, and YouTube Shorts delivery"],
+      library: ["Drafts Library", "Filter, preview, and edit generated 9:16 drafts"],
+      inspector: ["Draft Inspector", "Focused 1080×1920 playback, scene breakdown, and script controls"],
+      trends: ["Trends & Generator", "Google Trends (IN/US), 7-day YouTube outliers, and batch generation"],
+      autopilot: ["Autopilot & Schedule", "10-approval trust gate and equal-interval YouTube publishing"],
+      settings: ["Settings & Diagnostics", "Live server publisher readiness and scheduler state"],
+    };
+
+    let appState = null;
+    let allDrafts = [];
+    let outliersData = null;
+    let ytAccount = null;
+    let activeView = "overview";
+    let statusFilter = "all";
+    let categoryFilter = "all";
+    let selectedSlug = "";
+    let pollTimer = null;
+    const inFlightKeys = new Set();
+
+    function pauseAndResetVideos() {
+      document.querySelectorAll("video").forEach((vid) => {
+        try {
+          vid.pause();
+          vid.currentTime = 0;
+        } catch (_) {}
+      });
+    }
+
+    function showToast(message, kind = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.className = `toast show ${kind}`;
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.className = "toast"; }, 4500);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.detail || `HTTP ${resp.status} on ${url}`);
+      }
+      return data;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+
+    function switchView(viewName, slugForInspector = "") {
+      if (!VIEW_META[viewName]) return;
+      pauseAndResetVideos();
+      activeView = viewName;
+
+      if (slugForInspector) {
+        selectedSlug = slugForInspector;
+      }
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === `view-${viewName}`);
+      });
+
+      const [title, sub] = VIEW_META[viewName];
+      document.getElementById("viewHeading").textContent = title;
+      document.getElementById("viewSubtitle").textContent = sub;
+
+      renderActiveView();
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString();
+    }
+
+    function catBadgeHtml(cat) {
+      const key = cat || "coding";
+      return `<span class="badge cat-badge">${esc(CATEGORY_LABELS[key] || key)}</span>`;
+    }
+
+    function editProfileBadgeHtml(ep, durationMode) {
+      if (!ep || typeof ep !== "object") return "";
+      const durTag = durationMode === "long_5m" ? "5m 16:9" : (durationMode === "short" ? "Short 9:16" : "");
+      const parts = [durTag, ep.velocity_preset, ep.transition_pack || ep.transition_style, ep.narration_mode].filter(Boolean);
+      if (!parts.length) return "";
+      return `<span class="badge" style="background:rgba(212,175,55,0.12); color:var(--gold-bright); border:1px solid rgba(212,175,55,0.28);">${esc(parts.join(" · "))}</span>`;
+    }
+
+    function statusBadgeHtml(status) {
+      const st = status || "pending_approval";
+      return `<span class="badge badge-${esc(st)}">${esc(st.replace("_", " "))}</span>`;
+    }
+
+    function scoreBadgeHtml(score, viralProb) {
+      if (score === null || score === undefined || Number.isNaN(Number(score))) {
+        return "";
+      }
+      const probText = (viralProb !== null && viralProb !== undefined && !Number.isNaN(Number(viralProb)))
+        ? ` · 100k+ ${Number(viralProb).toFixed(0)}%`
+        : "";
+      return `<span class="badge" style="background:var(--cyan-bg); color:var(--cyan); border:1px solid rgba(103,232,249,0.28);">ML ${Number(score).toFixed(1)}${probText}</span>`;
+    }
+
+    function renderGlobalChrome() {
+      if (!appState) return;
+      const pubs = appState.publishers || {};
+      const yt = ytAccount || pubs.youtube || {};
+      const ytReady = Boolean(yt.configured);
+      const dryRun = Boolean(pubs.dry_run);
+      const channelLabel = yt.channel_title
+        ? yt.channel_title
+        : (yt.has_token ? "Authorized" : (yt.has_client_secret ? "Ready (needs OAuth)" : "Missing OAuth"));
+
+      const pendingCount = allDrafts.filter((d) => d.status === "pending_approval").length;
+      document.getElementById("navPendingCount").textContent = String(pendingCount);
+
+      document.getElementById("sideYtDot").className = `dot ${ytReady ? "live" : "warn"}`;
+      document.getElementById("sideYtText").textContent = `YouTube: ${channelLabel}`;
+      document.getElementById("sideDryDot").className = `dot ${dryRun ? "warn" : "live"}`;
+      document.getElementById("sideDryText").textContent = dryRun ? "Mode: DRY_RUN" : "Mode: Live Publish";
+
+      const pills = [
+        `<span class="pill ${ytReady ? "ready" : ""}"><span class="dot ${ytReady ? "live" : "warn"}"></span>YouTube: ${esc(channelLabel)}</span>`,
+        `<span class="pill ${dryRun ? "dry" : "gold"}">${dryRun ? "DRY RUN" : "LIVE MODE"}</span>`,
+      ];
+      if (appState.autopilot_enabled) {
+        pills.push(`<span class="pill gold">Autopilot ON</span>`);
+      }
+      document.getElementById("headerPills").innerHTML = pills.join("");
+
+      const switchDisabled = inFlightKeys.has("yt_switch");
+      const topSwitch = document.getElementById("topbarSwitchYtBtn");
+      const setSwitch = document.getElementById("settingsSwitchYtBtn");
+      if (topSwitch) topSwitch.disabled = switchDisabled;
+      if (setSwitch) setSwitch.disabled = switchDisabled;
+
+      const selectedGenre = appState.selected_genre || "ml_auto";
+      const selectedDur = appState.selected_duration_mode || "short";
+      const selectedNarr = appState.selected_narration_mode || "auto";
+      const studioBusy = inFlightKeys.has("studio");
+      ["topbarGenreSelect", "trendsGenreSelect"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.value = selectedGenre;
+          sel.disabled = studioBusy;
+        }
+      });
+      ["topbarDurationSelect", "trendsDurationSelect"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.value = selectedDur;
+          sel.disabled = studioBusy;
+        }
+      });
+      ["topbarNarrationSelect", "trendsNarrationSelect"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.value = selectedNarr;
+          sel.disabled = studioBusy;
+        }
+      });
+
+      const isRunning = Boolean(appState.replenisher_running);
+      const genBtn = document.getElementById("genBatchBtn");
+      if (genBtn) {
+        genBtn.disabled = isRunning || inFlightKeys.has("generate");
+        genBtn.textContent = isRunning
+          ? `Generating ${selectedDur === "long_5m" ? "5m Video" : "Short"}...`
+          : `Generate ${selectedDur === "long_5m" ? "5-Min Video" : "Short"}`;
+      }
+
+      if (isRunning && !pollTimer) {
+        pollTimer = setInterval(() => refreshAll(false), 4000);
+      } else if (!isRunning && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function renderOverview() {
+      if (!appState) return;
+      const pending = allDrafts.filter((d) => d.status === "pending_approval");
+      const approved = allDrafts.filter((d) => d.status === "approved");
+      const posted = allDrafts.filter((d) => d.status === "posted");
+      const streak = Number(appState.consecutive_approvals || 0);
+      const threshold = Number(appState.autopilot_threshold || 10);
+
+      document.getElementById("statPending").textContent = String(pending.length);
+      document.getElementById("statApproved").textContent = String(approved.length);
+      document.getElementById("statPosted").textContent = String(posted.length);
+      document.getElementById("statStreak").textContent = `${streak}/${threshold}`;
+      document.getElementById("statStreakNote").textContent = appState.autopilot_unlocked
+        ? (appState.autopilot_enabled ? "Autopilot enabled" : "Unlocked (currently Off)")
+        : `${Math.max(0, threshold - streak)} more to unlock`;
+
+      const spotlightDraft = pending[0] || approved[0] || allDrafts[0];
+      const spotlightEl = document.getElementById("overviewSpotlight");
+      if (!spotlightDraft) {
+        spotlightEl.innerHTML = `<div class="empty-state">No drafts in <code>drafts/</code> yet. Open <strong>Trends &amp; Generator</strong> to create a batch.</div>`;
+      } else {
+        const isPosted = spotlightDraft.status === "posted";
+        const busyPrefix = `draft:${spotlightDraft.slug}`;
+        const isBusy = inFlightKeys.has(busyPrefix);
+        const ytUrl = spotlightDraft.youtube_url || "";
+        spotlightEl.innerHTML = `
+          <div class="inspector-grid" style="grid-template-columns: ${spotlightDraft.duration_mode === "long_5m" ? "300px" : "220px"} 1fr; gap: 18px;">
+            <div class="video-stage ${spotlightDraft.duration_mode === "long_5m" ? "landscape" : ""}" style="border: 1px solid var(--border); border-radius: 10px;">
+              ${spotlightDraft.video_url
+                ? `<video controls playsinline preload="metadata" src="${esc(spotlightDraft.video_url)}"></video>`
+                : `<div class="eyebrow">No Video</div>`}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${statusBadgeHtml(spotlightDraft.status)}
+                ${catBadgeHtml(spotlightDraft.genre || spotlightDraft.category)}
+                ${scoreBadgeHtml(spotlightDraft.virality_score, spotlightDraft.viral_prob_100k)}
+                ${editProfileBadgeHtml(spotlightDraft.edit_profile, spotlightDraft.duration_mode)}
+                <span class="eyebrow">${esc(spotlightDraft.duration_seconds || "—")}s · ${esc(spotlightDraft.resolution || "1080x1920")}</span>
+              </div>
+              <h3 style="margin:0; font-family:var(--font-serif); font-size:1.45rem; font-weight:400;">${esc(spotlightDraft.title || spotlightDraft.slug)}</h3>
+              <div style="font-size:0.86rem; color:var(--gold-bright); border-left:2px solid var(--gold); padding-left:10px;">
+                ${esc(spotlightDraft.hook || "")}
+              </div>
+              <p style="margin:0; font-size:0.84rem; color:var(--text-soft);">${esc(spotlightDraft.narration || "")}</p>
+              ${isPosted && ytUrl ? `<a class="btn btn-post" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">View on YouTube Shorts &#8599;</a>` : ""}
+              <div class="action-row">
+                <button class="btn" type="button" onclick="switchView('inspector', '${esc(spotlightDraft.slug)}')">Inspect</button>
+                <button class="btn btn-approve" type="button" ${isBusy || isPosted || spotlightDraft.status === "approved" ? "disabled" : ""} onclick="approveDraft('${esc(spotlightDraft.slug)}')">Approve</button>
+                <button class="btn btn-reject" type="button" ${isBusy || isPosted || spotlightDraft.status === "rejected" ? "disabled" : ""} onclick="rejectDraft('${esc(spotlightDraft.slug)}')">Reject</button>
+                <button class="btn btn-post" type="button" ${isBusy || isPosted ? "disabled" : ""} onclick="postNow('${esc(spotlightDraft.slug)}')">Post Now</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const jobs = appState.scheduled_jobs || [];
+      const pubJob = jobs.find((j) => j.id === "equal_interval_publisher");
+      document.getElementById("overviewScheduleSummary").innerHTML = `
+        <div class="eyebrow">Equal-Interval Cadence</div>
+        <div class="kv-val">Every ${esc(appState.total_interval_minutes || 240)} min · Next publish: ${esc(pubJob ? formatShortTime(pubJob.next_run_time) : "—")}</div>
+      `;
+
+      const recentEl = document.getElementById("overviewRecentList");
+      if (!allDrafts.length) {
+        recentEl.innerHTML = `<div class="empty-state">No drafts found.</div>`;
+      } else {
+        recentEl.innerHTML = allDrafts.slice(0, 5).map((d) => `
+          <div class="list-row">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(d.title || d.slug)}</div>
+              <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+                ${statusBadgeHtml(d.status)}
+                ${catBadgeHtml(d.genre || d.category)}
+              </div>
+            </div>
+            <button class="btn" type="button" onclick="switchView('inspector', '${esc(d.slug)}')">Inspect</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function setStatusFilter(val) {
+      pauseAndResetVideos();
+      statusFilter = val;
+      document.querySelectorAll("#statusFilterChips .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.status === val);
+      });
+      renderLibrary();
+    }
+
+    function setCategoryFilter(val) {
+      pauseAndResetVideos();
+      categoryFilter = val;
+      document.querySelectorAll("#categoryFilterChips .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.category === val);
+      });
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById("libraryGrid");
+      const filtered = allDrafts.filter((d) => {
+        const sOk = statusFilter === "all" || d.status === statusFilter;
+        const genreVal = d.genre || d.category || d.format || "coding";
+        const cOk = categoryFilter === "all" || genreVal === categoryFilter;
+        return sOk && cOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;">No drafts match the selected status and category filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((d) => {
+        const slug = d.slug;
+        const isPosted = d.status === "posted";
+        const isBusy = inFlightKeys.has(`draft:${slug}`);
+        const ytUrl = d.youtube_url || "";
+        return `
+          <article class="draft-card">
+            <div class="video-stage ${d.duration_mode === "long_5m" ? "landscape" : ""}">
+              ${d.video_url
+                ? `<video controls playsinline preload="metadata" src="${esc(d.video_url)}"></video>`
+                : `<div class="eyebrow">Video missing</div>`}
+            </div>
+            <div class="draft-body">
+              <div class="meta-row">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${statusBadgeHtml(d.status)}
+                  ${catBadgeHtml(d.genre || d.category)}
+                  ${scoreBadgeHtml(d.virality_score, d.viral_prob_100k)}
+                  ${editProfileBadgeHtml(d.edit_profile, d.duration_mode)}
+                </div>
+                <span class="eyebrow">${esc(d.duration_seconds || "—")}s</span>
+              </div>
+              ${isPosted && ytUrl ? `<a class="btn btn-post" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">View on YouTube Shorts &#8599;</a>` : ""}
+              <div>
+                <label class="field-label" for="lib-title-${esc(slug)}">Title</label>
+                <input class="input" id="lib-title-${esc(slug)}" type="text" value="${esc(d.title || slug)}" ${isPosted || isBusy ? "disabled" : ""} />
+              </div>
+              <div>
+                <label class="field-label" for="lib-hook-${esc(slug)}">Hook</label>
+                <input class="input" id="lib-hook-${esc(slug)}" type="text" value="${esc(d.hook || "")}" ${isPosted || isBusy ? "disabled" : ""} />
+              </div>
+              <div>
+                <label class="field-label" for="lib-desc-${esc(slug)}">Description (#Shorts &amp; Tags)</label>
+                <textarea class="textarea" id="lib-desc-${esc(slug)}" rows="2" ${isPosted || isBusy ? "disabled" : ""}>${esc(d.description || "")}</textarea>
+              </div>
+              <div>
+                <label class="field-label" for="lib-cap-${esc(slug)}">Spoken Script</label>
+                <textarea class="textarea" id="lib-cap-${esc(slug)}" rows="3" ${isPosted || isBusy ? "disabled" : ""}>${esc(d.narration || "")}</textarea>
+              </div>
+              <div class="action-row">
+                <button class="btn" type="button" ${isPosted || isBusy ? "disabled" : ""} onclick="saveDraftEdits('${esc(slug)}', 'lib')">Save</button>
+                <button class="btn" type="button" onclick="switchView('inspector', '${esc(slug)}')">Inspect</button>
+                <button class="btn btn-approve" type="button" ${isBusy || isPosted || d.status === "approved" ? "disabled" : ""} onclick="approveDraft('${esc(slug)}')">Approve</button>
+                <button class="btn btn-reject" type="button" ${isBusy || isPosted || d.status === "rejected" ? "disabled" : ""} onclick="rejectDraft('${esc(slug)}')">Reject</button>
+                <button class="btn btn-post" type="button" ${isBusy || isPosted ? "disabled" : ""} onclick="postNow('${esc(slug)}')">Post Now</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function selectInspectorDraft(slug) {
+      pauseAndResetVideos();
+      selectedSlug = slug;
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const sel = document.getElementById("inspectorSelect");
+      const content = document.getElementById("inspectorContent");
+
+      if (!allDrafts.length) {
+        sel.innerHTML = `<option value="">No drafts available</option>`;
+        document.getElementById("inspectorHeaderTitle").textContent = "No drafts available";
+        content.innerHTML = `<div class="empty-state">No drafts found in <code>drafts/</code>.</div>`;
+        return;
+      }
+
+      if (!selectedSlug || !allDrafts.some((d) => d.slug === selectedSlug)) {
+        selectedSlug = allDrafts[0].slug;
+      }
+
+      sel.innerHTML = allDrafts.map((d) =>
+        `<option value="${esc(d.slug)}" ${d.slug === selectedSlug ? "selected" : ""}>${esc(d.title || d.slug)} (${esc(d.status)})</option>`
+      ).join("");
+
+      const d = allDrafts.find((item) => item.slug === selectedSlug);
+      document.getElementById("inspectorHeaderTitle").textContent = d.title || d.slug;
+
+      const isPosted = d.status === "posted";
+      const isBusy = inFlightKeys.has(`draft:${d.slug}`);
+      const ytUrl = d.youtube_url || "";
+      const scenes = Array.isArray(d.scenes) ? d.scenes : [];
+      const mix = d.visual_mix && d.visual_mix.sources
+        ? Object.entries(d.visual_mix.sources).map(([k, v]) => `${k}: ${v}`).join(" · ")
+        : "—";
+
+      content.innerHTML = `
+        <div class="inspector-grid">
+          <div class="card">
+            <div class="video-stage inspector-video ${d.duration_mode === "long_5m" ? "landscape" : ""}" style="border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+              ${d.video_url
+                ? `<video controls playsinline preload="metadata" src="${esc(d.video_url)}"></video>`
+                : `<div class="eyebrow">Video file missing</div>`}
+            </div>
+            <div class="kv-grid" style="grid-template-columns: 1fr 1fr; gap:8px;">
+              <div class="kv-item">
+                <div class="eyebrow">Resolution</div>
+                <div class="kv-val">${esc(d.resolution || "1080x1920")}</div>
+              </div>
+              <div class="kv-item">
+                <div class="eyebrow">Duration</div>
+                <div class="kv-val">${esc(d.duration_seconds || "—")}s</div>
+              </div>
+              <div class="kv-item" style="grid-column: 1 / -1;">
+                <div class="eyebrow">Visual Mix</div>
+                <div class="kv-val">${esc(mix)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  ${statusBadgeHtml(d.status)}
+                  ${catBadgeHtml(d.genre || d.category)}
+                  ${scoreBadgeHtml(d.virality_score, d.viral_prob_100k)}
+                  ${editProfileBadgeHtml(d.edit_profile, d.duration_mode)}
+                  <span class="eyebrow">${esc(d.slug)}</span>
+                </div>
+                ${isPosted && ytUrl ? `<a class="btn btn-post" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">View on YouTube Shorts &#8599;</a>` : ""}
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="field-label" for="insp-title-${esc(d.slug)}">Title</label>
+                  <input class="input" id="insp-title-${esc(d.slug)}" type="text" value="${esc(d.title || d.slug)}" ${isPosted || isBusy ? "disabled" : ""} />
+                </div>
+                <div>
+                  <label class="field-label" for="insp-hook-${esc(d.slug)}">Hook</label>
+                  <input class="input" id="insp-hook-${esc(d.slug)}" type="text" value="${esc(d.hook || "")}" ${isPosted || isBusy ? "disabled" : ""} />
+                </div>
+                <div>
+                  <label class="field-label" for="insp-desc-${esc(d.slug)}">Description (#Shorts &amp; Tags)</label>
+                  <textarea class="textarea" id="insp-desc-${esc(d.slug)}" rows="3" ${isPosted || isBusy ? "disabled" : ""}>${esc(d.description || "")}</textarea>
+                </div>
+                <div>
+                  <label class="field-label" for="insp-cap-${esc(d.slug)}">Spoken Script</label>
+                  <textarea class="textarea" id="insp-cap-${esc(d.slug)}" rows="5" ${isPosted || isBusy ? "disabled" : ""}>${esc(d.narration || "")}</textarea>
+                </div>
+                <div class="action-row">
+                  <button class="btn btn-gold" type="button" ${isPosted || isBusy ? "disabled" : ""} onclick="saveDraftEdits('${esc(d.slug)}', 'insp')">Save Edits</button>
+                  <button class="btn btn-approve" type="button" ${isBusy || isPosted || d.status === "approved" ? "disabled" : ""} onclick="approveDraft('${esc(d.slug)}')">Approve</button>
+                  <button class="btn btn-reject" type="button" ${isBusy || isPosted || d.status === "rejected" ? "disabled" : ""} onclick="rejectDraft('${esc(d.slug)}')">Reject</button>
+                  <button class="btn btn-post" type="button" ${isBusy || isPosted ? "disabled" : ""} onclick="postNow('${esc(d.slug)}')">Post Now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="serif-h2">Scene Breakdown (${scenes.length})</h2>
+                <span class="eyebrow">3.0–4.5s cuts</span>
+              </div>
+              ${scenes.length
+                ? `<div class="list-stack">${scenes.map((sc, idx) => `
+                    <div class="list-row">
+                      <div>
+                        <div style="font-size:0.85rem; font-weight:500;">${idx + 1}. ${esc(sc.visual_query || sc.keyword || "—")}</div>
+                      </div>
+                      <div style="display:flex; gap:8px; align-items:center;">
+                        ${catBadgeHtml(sc.visual_type || d.category)}
+                        <span class="eyebrow">${esc(sc.duration || 4)}s</span>
+                      </div>
+                    </div>
+                  `).join("")}</div>`
+                : `<div class="empty-state">No per-scene metadata recorded for this draft.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrends() {
+      if (appState) {
+        const metaEl = document.getElementById("replenishMetaText");
+        const lastAt = appState.last_replenish_at ? formatShortTime(appState.last_replenish_at) : "not yet run";
+        const err = appState.last_replenish_error ? ` · Error: ${appState.last_replenish_error}` : "";
+        metaEl.textContent = `Queued drafts: ${appState.queued_count ?? 0} (auto-replenishes every ${appState.replenish_interval_minutes || 30}m when < ${appState.min_queue_size || 4}). Last replenish: ${appState.last_replenish_status || "idle"} (${lastAt})${err}`;
+      }
+
+      const trendsEl = document.getElementById("trendsTopicsList");
+      const outliersEl = document.getElementById("outliersResultsList");
+
+      if (!outliersData || !outliersData.exists) {
+        document.getElementById("trendsGeneratedAt").textContent = "No research/outliers.json";
+        document.getElementById("outliersMedian").textContent = "—";
+        trendsEl.innerHTML = `<div class="empty-state">No <code>research/outliers.json</code> found yet. Click <strong>Generate Batch Now</strong> or run <code>discover.py</code>.</div>`;
+        outliersEl.innerHTML = `<div class="empty-state">No YouTube Shorts outlier report loaded yet.</div>`;
+        return;
+      }
+
+      document.getElementById("trendsGeneratedAt").textContent = formatShortTime(outliersData.generated_at);
+      document.getElementById("outliersMedian").textContent = `Median: ${Number(outliersData.median_views || 0).toLocaleString()} views`;
+
+      const topics = outliersData.trending_topics || [];
+      trendsEl.innerHTML = topics.length
+        ? topics.slice(0, 10).map((t) => `
+            <div class="list-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:600; font-size:0.88rem;">${esc(t.keyword)}</div>
+                ${t.news_headline ? `<div class="eyebrow" style="text-transform:none; letter-spacing:0; margin-top:3px;">${esc(t.news_headline)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="pill">${esc(t.geo)} · ${esc(t.approx_traffic)}</span>
+                ${catBadgeHtml(t.suggested_category)}
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No Google Trends topics recorded in <code>research/outliers.json</code>.</div>`;
+
+      const results = outliersData.results || [];
+      outliersEl.innerHTML = results.length
+        ? results.slice(0, 10).map((r) => `
+            <div class="list-row">
+              <div style="min-width:0; flex:1;">
+                <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--text); text-decoration:none; font-weight:600; font-size:0.88rem;">${esc(r.title)} &#8599;</a>
+                <div class="eyebrow" style="text-transform:none; letter-spacing:0; margin-top:3px;">
+                  ${esc(r.channel_title)} · ${Number(r.view_count || 0).toLocaleString()} views · ${Number(r.views_per_hour || 0).toLocaleString()}/hr
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="pill gold">${esc(r.outlier_ratio)}x</span>
+                ${catBadgeHtml(r.suggested_category)}
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No YouTube Shorts outliers recorded in <code>research/outliers.json</code>.</div>`;
+    }
+
+    function renderAutopilot() {
+      if (!appState) return;
+      const streak = Number(appState.consecutive_approvals || 0);
+      const threshold = Number(appState.autopilot_threshold || 10);
+      const unlocked = Boolean(appState.autopilot_unlocked);
+      const enabled = Boolean(appState.autopilot_enabled);
+
+      const toggleBtn = document.getElementById("autopilotToggleBtn");
+      const label = document.getElementById("autopilotToggleLabel");
+      toggleBtn.disabled = !unlocked || inFlightKeys.has("autopilot");
+      toggleBtn.classList.toggle("on", unlocked && enabled);
+      label.textContent = !unlocked ? `Locked (${streak}/${threshold})` : (enabled ? "On" : "Off");
+
+      const pct = Math.min(100, Math.round((streak / threshold) * 100));
+      document.getElementById("autopilotProgressFill").style.width = `${unlocked ? 100 : pct}%`;
+      document.getElementById("autopilotDetailText").textContent = unlocked
+        ? `Autopilot unlocked (${streak} current streak · ${appState.total_approved || 0} approved · ${appState.total_posted || 0} posted). When On, pending drafts auto-approve on schedule if no approved draft is waiting.`
+        : `${streak} of ${threshold} consecutive approvals completed. Any rejection resets the consecutive streak to 0.`;
+
+      document.getElementById("schedHoursInput").value = appState.interval_hours ?? 4;
+      document.getElementById("schedMinutesInput").value = appState.interval_minutes ?? 0;
+      document.getElementById("scheduleTotalBadge").textContent = `Every ${appState.total_interval_minutes || 240}m`;
+      document.getElementById("saveScheduleBtn").disabled = inFlightKeys.has("schedule");
+
+      const jobs = appState.scheduled_jobs || [];
+      document.getElementById("scheduledJobsList").innerHTML = jobs.length
+        ? jobs.map((j) => `
+            <div class="list-row">
+              <span class="eyebrow">${esc(j.id)}</span>
+              <span style="font-family:var(--font-mono); font-size:0.8rem;">Next: ${esc(formatShortTime(j.next_run_time))}</span>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No active APScheduler jobs reported.</div>`;
+
+      const logs = appState.publish_log || [];
+      document.getElementById("publishLogCount").textContent = `${logs.length} entries`;
+      document.getElementById("publishLogList").innerHTML = logs.length
+        ? logs.map((entry) => {
+            const url = entry.youtube_url || (entry.results && entry.results.youtube_url) || "";
+            const isDry = Boolean(entry.results && entry.results.dry_run);
+            return `
+              <div class="list-row">
+                <div>
+                  <div style="font-weight:600; font-size:0.88rem;">${esc(entry.title || entry.slug)}</div>
+                  <div class="eyebrow" style="text-transform:none; letter-spacing:0; margin-top:2px;">
+                    ${esc(formatShortTime(entry.posted_at))}${entry.auto_approved ? " · Auto-approved" : ""}${isDry ? " · Dry Run" : ""}
+                  </div>
+                </div>
+                ${url ? `<a class="btn btn-post" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open Short &#8599;</a>` : ""}
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state">No YouTube Shorts published yet.</div>`;
+    }
+
+    function renderSettings() {
+      if (!appState) return;
+      const yt = ytAccount || (appState.publishers && appState.publishers.youtube) || {};
+      const dryRun = Boolean(appState.publishers && appState.publishers.dry_run);
+
+      const oauthHint = yt.has_token
+        ? `Connected channel: ${yt.channel_title || "Authorized OAuth Token"} (${yt.channel_id || "channel resolved on live API"}). Clicking Switch YouTube Account disconnects token.json so the next upload opens a Google OAuth consent screen in your browser.`
+        : `No active OAuth token (${yt.token_file || "data/token.json"}). On the next live upload (Post Now or scheduled publish with DRY_RUN=false), a Google OAuth browser consent prompt will open automatically.`;
+      document.getElementById("ytOAuthHint").textContent = oauthHint;
+
+      const ml = appState.ml_metrics || {};
+      const mlSummary = ml.trained
+        ? `LightGBM (${Number(ml.rows_trained || 0).toLocaleString()} rows · CV AUC ${ml.cv_roc_auc ?? "—"} · CV Prec ${ml.cv_precision ?? "—"})`
+        : "Model not trained yet";
+
+      const items = [
+        ["Publishing Mode", dryRun ? "DRY_RUN (simulated uploads)" : "LIVE YouTube Publishing"],
+        ["100k+ ML Model", mlSummary],
+        ["Connected Channel", yt.channel_title ? `${yt.channel_title} (${yt.channel_id || ""})` : (yt.has_token ? "Authorized (token.json present)" : "Disconnected — OAuth opens on next upload")],
+        ["OAuth client_secret.json", yt.has_client_secret ? `Found (${yt.client_secret_file})` : `Missing (${yt.client_secret_file || "credentials/client_secret.json"})`],
+        ["OAuth token.json", yt.has_token ? `Found (${yt.token_file})` : `Not authorized yet (${yt.token_file || "data/token.json"})`],
+        ["Default Privacy Status", yt.privacy_status || "public"],
+        ["Queued Drafts (min 4)", `${appState.queued_count ?? 0} queued`],
+        ["Replenish Interval", `Every ${appState.replenish_interval_minutes || 30} minutes`],
+        ["Last Scheduler Status", `${appState.last_scheduler_status || "idle"} (${formatShortTime(appState.last_scheduler_run_at)})`],
+        ["Last Scheduler Error", appState.last_error || "None"],
+        ["Last Replenish Status", `${appState.last_replenish_status || "idle"} (${formatShortTime(appState.last_replenish_at)})`],
+      ];
+
+      document.getElementById("settingsKvGrid").innerHTML = items.map(([k, v]) => `
+        <div class="kv-item">
+          <div class="eyebrow">${esc(k)}</div>
+          <div class="kv-val">${esc(v)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderActiveView() {
+      renderGlobalChrome();
+      if (activeView === "overview") renderOverview();
+      else if (activeView === "library") renderLibrary();
+      else if (activeView === "inspector") renderInspector();
+      else if (activeView === "trends") renderTrends();
+      else if (activeView === "autopilot") renderAutopilot();
+      else if (activeView === "settings") renderSettings();
+    }
+
+    async function saveDraftEdits(slug, prefix) {
+      const key = `draft:${slug}`;
+      if (inFlightKeys.has(key)) return;
+      const title = document.getElementById(`${prefix}-title-${slug}`).value;
+      const hook = document.getElementById(`${prefix}-hook-${slug}`).value;
+      const descEl = document.getElementById(`${prefix}-desc-${slug}`);
+      const description = descEl ? descEl.value : undefined;
+      const narration = document.getElementById(`${prefix}-cap-${slug}`).value;
+
+      inFlightKeys.add(key);
+      renderActiveView();
+      try {
+        await apiFetch(`/api/drafts/${encodeURIComponent(slug)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ title, hook, description, narration }),
+        });
+        showToast(`Saved edits to "${slug}".`, "success");
+        await refreshAll(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete(key);
+        renderActiveView();
+      }
+    }
+
+    async function approveDraft(slug) {
+      const key = `draft:${slug}`;
+      if (inFlightKeys.has(key)) return;
+      inFlightKeys.add(key);
+      renderActiveView();
+      try {
+        const res = await apiFetch(`/api/drafts/${encodeURIComponent(slug)}/approve`, { method: "POST" });
+        appState = res.state;
+        showToast(`Approved "${slug}". Streak: ${appState.consecutive_approvals}/${appState.autopilot_threshold}.`, "success");
+        await refreshAll(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete(key);
+        renderActiveView();
+      }
+    }
+
+    async function rejectDraft(slug) {
+      const key = `draft:${slug}`;
+      if (inFlightKeys.has(key)) return;
+      const reason = window.prompt("Optional rejection reason (leave blank to skip):", "");
+      if (reason === null) return;
+
+      inFlightKeys.add(key);
+      renderActiveView();
+      try {
+        const res = await apiFetch(`/api/drafts/${encodeURIComponent(slug)}/reject`, {
+          method: "POST",
+          body: JSON.stringify({ reason }),
+        });
+        appState = res.state;
+        showToast(`Rejected "${slug}". Streak reset to 0.`, "info");
+        await refreshAll(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete(key);
+        renderActiveView();
+      }
+    }
+
+    async function postNow(slug) {
+      const key = `draft:${slug}`;
+      if (inFlightKeys.has(key)) return;
+      inFlightKeys.add(key);
+      renderActiveView();
+      showToast(`Publishing "${slug}" to YouTube Shorts...`, "info");
+      try {
+        const res = await apiFetch(`/api/drafts/${encodeURIComponent(slug)}/post-now`, {
+          method: "POST",
+          body: "{}",
+        });
+        appState = res.state;
+        const ytUrl = (res.publish_results && res.publish_results.youtube_url) || "";
+        const dryTag = res.publish_results && res.publish_results.dry_run ? " [DRY RUN]" : "";
+        showToast(`Posted "${slug}"${dryTag}${ytUrl ? ` — ${ytUrl}` : ""}.`, "success");
+        await refreshAll(false);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete(key);
+        renderActiveView();
+      }
+    }
+
+    async function toggleAutopilot() {
+      if (inFlightKeys.has("autopilot")) return;
+      inFlightKeys.add("autopilot");
+      renderActiveView();
+      try {
+        const res = await apiFetch("/api/autopilot/toggle", { method: "POST", body: "{}" });
+        appState = res.state;
+        showToast(`Autopilot ${appState.autopilot_enabled ? "enabled" : "disabled"}.`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete("autopilot");
+        renderActiveView();
+      }
+    }
+
+    async function saveScheduleInterval() {
+      if (inFlightKeys.has("schedule")) return;
+      const hours = Number(document.getElementById("schedHoursInput").value || 0);
+      const mins = parseInt(document.getElementById("schedMinutesInput").value || "0", 10);
+
+      inFlightKeys.add("schedule");
+      renderActiveView();
+      try {
+        const res = await apiFetch("/api/schedule", {
+          method: "PUT",
+          body: JSON.stringify({ interval_hours: hours, interval_minutes: mins }),
+        });
+        appState = res.state;
+        showToast(`Saved equal interval: every ${appState.total_interval_minutes} min(s).`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete("schedule");
+        renderActiveView();
+      }
+    }
+
+    async function updateStudioOption(patch) {
+      if (inFlightKeys.has("studio")) return;
+      inFlightKeys.add("studio");
+      renderGlobalChrome();
+      try {
+        const res = await apiFetch("/api/studio-options", {
+          method: "POST",
+          body: JSON.stringify(patch),
+        });
+        appState = res.state;
+        showToast(
+          `Studio updated: ${CATEGORY_LABELS[appState.selected_genre] || "ML Auto"} · ${appState.selected_duration_mode === "long_5m" ? "5-Min (16:9)" : "Short (9:16)"} · ${appState.selected_narration_mode}`,
+          "success"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete("studio");
+        renderActiveView();
+      }
+    }
+
+    async function setSelectedGenre(genre) {
+      return updateStudioOption({ selected_genre: genre });
+    }
+
+    async function triggerGenerateBatch(count = 1) {
+      if (inFlightKeys.has("generate")) return;
+      inFlightKeys.add("generate");
+      renderActiveView();
+      try {
+        const genre = (appState && appState.selected_genre) || "ml_auto";
+        const dur = (appState && appState.selected_duration_mode) || "short";
+        const narr = (appState && appState.selected_narration_mode) || "auto";
+        const url = `/api/generate?count=${encodeURIComponent(count)}&genre=${encodeURIComponent(genre)}&duration_mode=${encodeURIComponent(dur)}&narration_mode=${encodeURIComponent(narr)}`;
+        const res = await apiFetch(url, { method: "POST" });
+        appState = res.state;
+        showToast(`Generating ${count} ${dur} draft(s) (${genre} | ${narr}) in background...`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete("generate");
+        renderActiveView();
+      }
+    }
+
+    async function switchYouTubeAccount() {
+      if (inFlightKeys.has("yt_switch")) return;
+      inFlightKeys.add("yt_switch");
+      renderActiveView();
+      try {
+        const res = await apiFetch("/api/auth/youtube/switch", { method: "POST" });
+        ytAccount = res.account;
+        appState = res.state;
+        showToast(ytAccount.message || "Disconnected YouTube token. Next upload opens browser OAuth.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        inFlightKeys.delete("yt_switch");
+        renderActiveView();
+      }
+    }
+
+    async function refreshAll(manual = false) {
+      const btn = document.getElementById("globalRefreshBtn");
+      if (manual && btn) btn.disabled = true;
+      try {
+        const [stateRes, draftsRes, outliersRes, authRes] = await Promise.all([
+          apiFetch("/api/state"),
+          apiFetch("/api/drafts"),
+          apiFetch("/api/outliers").catch(() => ({ exists: false, trending_topics: [], results: [] })),
+          apiFetch("/api/auth/youtube").catch(() => null),
+        ]);
+        appState = stateRes;
+        allDrafts = draftsRes.drafts || [];
+        outliersData = outliersRes;
+        if (authRes) ytAccount = authRes;
+        renderActiveView();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        if (manual && btn) btn.disabled = false;
+      }
+    }
+
+    refreshAll(false);
+  </script>
+</body>
+</html>

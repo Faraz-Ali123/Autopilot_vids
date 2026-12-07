@@ -1,0 +1,34 @@
+# Secrets & credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+client_secret.json
+**/client_secret*.json
+credentials/*.json
+token.json
+**/token*.json
+data/token.json
+data/youtube_token.json
+
+# Python & Node environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+video-engine/node_modules/
+video-engine/dist/
+
+# Runtime caches & generated media binaries
+assets/cache/
+assets/music/
+drafts/*.mp4
+drafts/*.json
+research/outliers.json
+research/scripts_batch.json
+data/state.json
+
+# OS noise
+.DS_Store
+*.log

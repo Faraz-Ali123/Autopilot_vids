@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: autopilot-vids
+    runtime: docker
+    repo: https://github.com/Faraz-Ali123/Autopilot_vids
+    branch: main
+    plan: free
+    healthCheckPath: /api/state
+    envVars:
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET_JSON
+        sync: false
+      - key: GOOGLE_TOKEN_JSON
+        sync: false
+      - key: DRY_RUN
+        sync: false
